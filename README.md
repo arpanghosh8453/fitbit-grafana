@@ -52,6 +52,8 @@ A script to fetch data from Fitbit servers using their API and store the data in
 
 If you are starting a new setup now, follow the Google migration guide first and use Google credentials instead of creating a legacy Fitbit-only OAuth app.
 
+For an **External** Google OAuth app, go to **Google Auth Platform → Audience** and publish it (**In production**) before generating your refresh token. Tokens issued in **Testing** expire after 7 days. For personal use, you can proceed through the unverified-app warning. [Google's token guidance](https://developers.google.com/health/setup#token-behavior-during-testing) · [Personal-use verification exception](https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification#personal-use)
+
 ## Install with Docker (Recommended)
 
 1. ~~Follow this [guide](https://dev.fitbit.com/build/reference/web-api/developer-guide/getting-started/) to create an application. ❗ **The Fitbit `Oauth 2.0 Application Type` selection must be `personal` for intraday data access** ❗- Otherwise you might encounter `KeyError: 'activities-heart-intraday'` when fetching intraday Heart rate or steps data.~~
@@ -238,6 +240,8 @@ Finally, add the influxdb database as a Data source in Grafana, please use the [
 You can use the [Fitbit_Fetch_Autostart.service](https://github.com/arpanghosh8453/public-fitbit-projects/blob/main/extra/Fitbit_Fetch_Autostart.service) template to set up an auto-starting ( and auto-restarting in case of temporary failure ) service in Linux based system ( or WSL )
 
 ## Troubleshooting
+
+- If Google token refresh fails with `400 invalid_grant` after about a week, check the OAuth app's publishing status. If it's in **Testing**, publish it and [redo token setup](extra/google-migration.md#3-get-refresh-token-using-parity-tool-settings-menu) to replace the expired token. [#86](https://github.com/arpanghosh8453/fitbit-grafana/issues/86)
 
 - If you are getting `KeyError: 'activities-heart-intraday'` please double check if your Fitbit Oauth application is set as `personal` type before you open an issue
 
